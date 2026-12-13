@@ -34,10 +34,18 @@ const confirmYes = document.getElementById('confirmYes');
 const confirmNo = document.getElementById('confirmNo');
 
 let sponsorInterval;
+let sponsorFadeTimeout;
 let pulseTimeout;
 let toastTimeout;
 let correctMode = false;
 let latestGameState = null;
+
+const clearSponsorRotation = () => {
+  clearInterval(sponsorInterval);
+  clearTimeout(sponsorFadeTimeout);
+  sponsorInterval = null;
+  sponsorFadeTimeout = null;
+};
 
 const isOverlayOpen = () => (
   !confirmDialog.classList.contains('hidden')
@@ -139,7 +147,7 @@ const hasDisplayContent = (settings, displayMode) => {
 };
 
 const setupDisplay = (contentContainer, titleContainer, settings, modeKey) => {
-  clearInterval(sponsorInterval);
+  clearSponsorRotation();
   contentContainer.replaceChildren();
   if (titleContainer) titleContainer.textContent = '';
 
@@ -169,7 +177,8 @@ const setupDisplay = (contentContainer, titleContainer, settings, modeKey) => {
     const showNextSponsor = () => {
       const currentSponsorElement = contentContainer.firstElementChild;
       if (currentSponsorElement) currentSponsorElement.classList.remove('fade-in');
-      setTimeout(() => {
+      clearTimeout(sponsorFadeTimeout);
+      sponsorFadeTimeout = setTimeout(() => {
         contentContainer.replaceChildren();
 
         const sponsor = settings.sponsors[currentIndex];
@@ -242,7 +251,7 @@ const togglePause = () => {
   } else {
     pauseOverlay.classList.add('hidden');
     pauseOverlay.classList.remove('flex');
-    clearInterval(sponsorInterval);
+    setupDisplay(inGameDisplayContent, inGameDisplayTitle, window.settings, 'inGameDisplayMode');
     const pauseLabel = footerPauseButton.querySelector('.btn-label');
     if (pauseLabel) pauseLabel.textContent = 'PAUZE';
     else footerPauseButton.textContent = 'PAUZE';
